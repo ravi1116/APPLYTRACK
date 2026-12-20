@@ -171,15 +171,69 @@ A Chromium walkthrough also covered desktop sign-in and a 390-pixel-wide mobile 
 
 ## AI development experience
 
-The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) helped plan the initial MERN architecture. The table separates three decisions from **one approved Code0 planning session**. The verification column describes checks on the final implementation. OpenAI Codex assisted with implementation, tests, debugging and documentation.
+I used [Frigga Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) in VS Code to plan ApplyTrack and inspect the repository. OpenAI Codex assisted with the final implementation, tests, debugging and documentation. The results below distinguish Code0’s proposals from the checks run on the finished application.
 
-| Task | Code0 contribution | Verification and outcome |
+### 1. Planning the MERN application
+
+I asked Code0 to separate React and Express, configure MongoDB, handle errors centrally and expose a health endpoint. I kept authentication and application tracking outside this first request so I could check the foundation separately.
+
+Code0 produced an architecture plan using OpenRouter. I approved it on the `code0/applytrack-initial-architecture` branch. The captured task panel showed **0 of 4 tasks complete** at that point. The plan identified the following implementation decisions.
+
+| Code0 proposal | Check on the finished project | Result |
 | --- | --- | --- |
-| Organise the client and server | Proposed separate React/Vite and Express entry points. | The Vite build and browser walkthrough confirmed that Express could serve the UI and API together. The final project uses `src/` and `server/` with one package manifest. |
-| Configure database startup | Identified the connection configuration, environment template and Git exclusions. | The startup code reads the URI from the environment. Git’s ignore check covered `.env`, and integration tests verified writes and deletion against temporary MongoDB. Atlas connectivity was not tested. |
-| Define a health check and error responses | Proposed a dedicated health handler, a route and central error handling. | Supertest confirmed 200 and 503 health responses, a 400 response for malformed JSON and a 404 response for an unknown route. |
+| Separate React and Express entry points | Build with Vite, start the demo and load the dashboard. | The build and browser walkthrough passed. The final layout uses `src/` and `server/` with a single root package. |
+| Put database settings in environment variables | Inspect `server/index.js` and `.env.example`, then check `git check-ignore .env`. | The server reads the URI at startup and Git ignores the local secrets file. |
+| Add a health handler and shared error handling | Exercise `GET /api/health`, malformed JSON and an unknown route with Supertest. | Health returned 200 when connected and 503 when disconnected. Invalid requests and missing routes returned 400 and 404. |
 
-The [development record](docs/code0.md) includes steps to reproduce these checks. A later Code0 database request encountered provider errors, so the implementation is not attributed to that request.
+<details>
+<summary>Code0 approach with proposed files and responsibilities</summary>
+
+![Code0 approach with proposed files and responsibilities](docs/code0/02-approach.webp)
+
+</details>
+
+### 2. Planning MongoDB Atlas integration
+
+I asked Code0 how to handle database startup, connection failures and schema validation. Its Atlas plan split the work into four tasks.
+
+1. Inspect the checkout and prepare dependencies and offline tests.
+2. Configure the environment, connection lifecycle and health responses.
+3. Implement and validate User and Application models.
+4. Document Atlas setup and verify connectivity.
+
+The first task was active in the screenshot, with **0 of 4 complete**. The final API tests verified that temporary MongoDB stored, updated and deleted records and kept accounts separate. **Live Atlas connectivity remains unverified.** The demo uses its own MongoDB process.
+
+### 3. Investigating the empty dependency graph
+
+I selected the ApplyTrackFresh repository in Code0’s Graph view, switched to Files and enabled the third-party and data filters. The result was **0 nodes and 0 edges**. The panel mentioned indexing as a possible reason. The capture does not establish why the graph was empty.
+
+The imports in [server/api.js](server/api.js) show that the API uses [the Mongoose models](server/models.js) and [the health handler](server/health.js). The frontend and backend also share [the stage list](stages.js). The architecture diagram above follows those source files. Code0 did not produce a usable graph in this capture.
+
+### 4. Troubleshooting AI provider errors
+
+The following issues interrupted development. They are recorded here to explain which results could be verified.
+
+| Observation | Outcome |
+| --- | --- |
+| Code0 could not find the Copilot CLI on PATH. | The initial architecture plan was obtained through OpenRouter. |
+| Codex reported a Windows sandbox failure while loading AGENTS.md. | The diagnostic named the restricted-token sandbox. It did not establish that the instructions file was missing. |
+| Codex rejected `gpt-5.4-mini` during compaction and later rejected `gpt-5.5` with ChatGPT authentication. | The captured selector showed a different default model from the error message. The underlying cause was not confirmed. |
+| Other connection attempts failed and the OpenRouter usage limit was reached. | The final implementation was checked through the build, API tests and browser workflow independently of the failed requests. |
+
+<details>
+<summary>Codex model warning and rejected request inside Code0</summary>
+
+![Codex model warning and rejected request inside Code0](docs/code0/03-model-error.webp)
+
+</details>
+
+### Application result
+
+In my local dashboard, three applications appeared in the table. Two were in Assessment and one was in Interview. The summary cards and stage breakdown agreed with the rows, and the scheduled interview appeared in Upcoming interviews. This checks the visible dashboard counts. A server restart and a live Atlas connection require separate checks.
+
+See [the verification guide](docs/code0.md) for the commands and expected results.
+
+The public screenshots show the Code0 plan, provider error and fictional demo data. Captures containing personal account details or local user paths are excluded.
 
 ## Known limitations
 
